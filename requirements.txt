@@ -1,0 +1,9 @@
+# Tested with Python 3.10.11.
+# Install PyTorch first, matching your CUDA version (https://pytorch.org/get-started/locally/), e.g.:
+#   pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu118
+torch==2.5.1
+torchvision==0.20.1
+torchmetrics[image]==1.9.0
+matplotlib==3.10.9
+pillow==12.1.1
+tqdm==4.67.3
