@@ -1,6 +1,6 @@
 # SRGAN for archival photo restoration
 
-PyTorch implementation of **SRGAN** ([Ledig et al., 2017](https://arxiv.org/abs/1609.04802)) for 4× single-image super-resolution, written for my master's thesis *Detail reconstruction in archival digital photographs using SRGAN networks* (Polish: *Rekonstrukcja detali w archiwalnych fotografiach cyfrowych z wykorzystaniem sieci typu SRGAN*, MSc in Computer Science, Wrocław 2026).
+PyTorch implementation of **SRGAN** ([Ledig et al., 2017](https://arxiv.org/abs/1609.04802)) for 4× single-image super-resolution, written for my master's thesis *Detail reconstruction in archival digital photographs using SRGAN networks* (Polish: *Rekonstrukcja detali w archiwalnych fotografiach cyfrowych z wykorzystaniem sieci typu SRGAN*, MSc in Artificial Intelligence and Machine Learning, WSB Merito University Wrocław, 2026).
 
 Enlarging an old, low-resolution photo with classic interpolation only spreads the existing pixels, so fine detail such as fur, fabric or film grain comes out blurred. This project trains a generator to synthesise that detail instead, and compares it with bicubic interpolation and an MSE-trained baseline.
 
