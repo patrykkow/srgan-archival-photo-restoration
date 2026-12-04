@@ -117,3 +117,8 @@ python train.py        # phase 2: SRGAN, starts from the phase 1 weights
 - E. Agustsson, R. Timofte, *NTIRE 2017 Challenge on Single Image Super-Resolution: Dataset and Study*, CVPR Workshops 2017 ([DIV2K](https://data.vision.ee.ethz.ch/cvl/DIV2K/))
 - R. Zhang et al., *The Unreasonable Effectiveness of Deep Features as a Perceptual Metric*, CVPR 2018 ([arXiv:1801.03924](https://arxiv.org/abs/1801.03924))
 - Y. Blau, T. Michaeli, *The Perception-Distortion Tradeoff*, CVPR 2018 ([arXiv:1711.06077](https://arxiv.org/abs/1711.06077))
+
+## Author
+
+Patryk Kowalczyk, MSc in Artificial Intelligence and Machine Learning, WSB Merito University Wrocław.
+[LinkedIn](https://www.linkedin.com/in/patryk-kowalczyk-it/) · [Behance](https://www.behance.net/patrykdesign) · [GitHub](https://github.com/patrykkow)
