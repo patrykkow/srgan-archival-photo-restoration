@@ -23,25 +23,25 @@ class ResidualBlock(nn.Module):
 class Generator(nn.Module):
     def __init__(self, scale_factor=4):
         super(Generator, self).__init__()
-        
+
         # Warstwa wejściowa
         self.conv1 = nn.Sequential(
             nn.Conv2d(3, 64, kernel_size=9, stride=1, padding=4),
             nn.PReLU()
         )
-        
+
         # 16 Bloków rezydualnych
         res_blocks = []
         for _ in range(16):
             res_blocks.append(ResidualBlock(64))
         self.res_blocks = nn.Sequential(*res_blocks)
-        
+
         # Warstwa po blokach rezydualnych
         self.conv2 = nn.Sequential(
             nn.Conv2d(64, 64, kernel_size=3, stride=1, padding=1),
             nn.BatchNorm2d(64)
         )
-        
+
         # Bloki Upsampling (PixelShuffle)
         upsampling = []
         for _ in range(2): # 2 bloki dla powiększenia x4 (2x2)
@@ -51,7 +51,7 @@ class Generator(nn.Module):
                 nn.PReLU()
             ]
         self.upsampling = nn.Sequential(*upsampling)
-        
+
         # Warstwa wyjściowa
         self.conv3 = nn.Sequential(
             nn.Conv2d(64, 3, kernel_size=9, stride=1, padding=4),
@@ -71,7 +71,7 @@ class Generator(nn.Module):
 class Discriminator(nn.Module):
     def __init__(self):
         super(Discriminator, self).__init__()
-        
+
         def discriminator_block(in_filters, out_filters, stride, normalize):
             layers = [nn.Conv2d(in_filters, out_filters, kernel_size=3, stride=stride, padding=1)]
             if normalize:
@@ -107,7 +107,7 @@ class FeatureExtractor(nn.Module):
         # Pobieramy warstwy do 'features.35'
         self.feature_extractor = nn.Sequential(*list(vgg19_model.features.children())[:36])
         self.feature_extractor.eval()
-        
+
         # Blokujemy trenowanie VGG, żeby oszczędzić RAM na karcie
         for param in self.feature_extractor.parameters():
             param.requires_grad = False

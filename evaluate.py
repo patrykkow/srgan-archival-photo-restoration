@@ -16,7 +16,7 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 def main():
     print(f"Rozpoczynam ewaluację.")
     print(f"Model działa na: {DEVICE}, ale metryki liczymy na: CPU (ochrona przed OOM)")
-    
+
     # Metryki wymuszone na CPU (.to("cpu"))
     psnr_metric = PeakSignalNoiseRatio(data_range=1.0).to("cpu")
     ssim_metric = StructuralSimilarityIndexMeasure(data_range=1.0).to("cpu")
@@ -28,7 +28,7 @@ def main():
     generator.eval()
 
     image_files = [f for f in os.listdir(TEST_DIR) if f.endswith(('.png', '.jpg', '.jpeg'))]
-    
+
     results_bicubic = {'psnr': 0, 'ssim': 0, 'lpips': 0}
     results_srgan = {'psnr': 0, 'ssim': 0, 'lpips': 0}
 
@@ -36,26 +36,26 @@ def main():
         for img_name in tqdm(image_files, desc="Ocenianie obrazów"):
             img_path = os.path.join(TEST_DIR, img_name)
             img_pil = Image.open(img_path).convert('RGB')
-            
+
             w, h = img_pil.size
             w, h = w - (w % 4), h - (h % 4)
             img_pil = img_pil.crop((0, 0, w, h))
 
             # Ground Truth (Oryginał HR) na GPU
             hr_tensor = transforms.ToTensor()(img_pil).unsqueeze(0).to(DEVICE)
-            
-            # Tworzenie zepsutego obrazu LR 
+
+            # Tworzenie zepsutego obrazu LR
             lr_pil = img_pil.resize((w // 4, h // 4), Image.BICUBIC)
             lr_tensor = transforms.ToTensor()(lr_pil).unsqueeze(0).to(DEVICE)
-            
+
             # Klasyczna interpolacja Bicubic
             bicubic_pil = lr_pil.resize((w, h), Image.BICUBIC)
             bicubic_tensor = transforms.ToTensor()(bicubic_pil).unsqueeze(0).to(DEVICE)
-            
+
             # Rekonstrukcja SRGAN
-            lr_tensor_gan = (lr_tensor * 2.0) - 1.0 
+            lr_tensor_gan = (lr_tensor * 2.0) - 1.0
             srgan_tensor = generator(lr_tensor_gan)
-            srgan_tensor = (srgan_tensor + 1.0) / 2.0 
+            srgan_tensor = (srgan_tensor + 1.0) / 2.0
             srgan_tensor = torch.clamp(srgan_tensor, 0.0, 1.0)
 
             # rzerzucamy wygenerowane obrazy na procesor (CPU)

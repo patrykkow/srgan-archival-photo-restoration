@@ -10,7 +10,7 @@ class ArchivalDataset(Dataset):
         super().__init__()
         self.hr_dir = hr_dir
         self.image_filenames = [os.path.join(hr_dir, x) for x in os.listdir(hr_dir) if x.endswith(('.png', '.jpg', '.jpeg'))]
-        
+
         # Transformacja dla obrazu wysokiej rozdzielczości (HR)
         self.hr_transform = transforms.Compose([
             transforms.RandomCrop(hr_size),
@@ -18,7 +18,7 @@ class ArchivalDataset(Dataset):
             transforms.ToTensor(),
             transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)) # Normalizacja do [-1, 1]
         ])
-        
+
         # Transformacja psująca obraz do niskiej rozdzielczości (LR) - symulacja archiwum
         self.lr_transform = transforms.Compose([
             transforms.Resize(lr_size, interpolation=transforms.InterpolationMode.BICUBIC),
@@ -27,21 +27,20 @@ class ArchivalDataset(Dataset):
 
     def __getitem__(self, index):
         img = Image.open(self.image_filenames[index]).convert('RGB')
-        
+
         hr_image = self.hr_transform(img)
-        
+
         # Tworzenie zepsutego obrazu LR
         lr_image = self.lr_transform(hr_image)
-        
+
         # Dodawanie cyfrowego szumu (ziarno filmu)
         noise = torch.randn_like(lr_image) * 0.05
         lr_image = lr_image + noise
         lr_image = torch.clamp(lr_image, -1.0, 1.0) # Trzymamy wartości w ryzach
-        
+
         return lr_image, hr_image
 
     def __len__(self):
         return len(self.image_filenames)
-    
 
-    
+

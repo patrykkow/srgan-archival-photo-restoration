@@ -21,7 +21,7 @@ DATASET_DIR = "dataset/train_HR" # Folder ze zdjęciami
 class ImageDataset(Dataset):
     def __init__(self, root_dir, hr_size=384):
         self.img_paths = [os.path.join(root_dir, x) for x in os.listdir(root_dir)]
-        
+
         # Transformacja HR (Wycinanie kwadratu)
         self.hr_transform = transforms.Compose([
             transforms.RandomCrop(hr_size),
@@ -43,12 +43,12 @@ class ImageDataset(Dataset):
         return {"lr": img_lr, "hr": img_hr}
 
 # ==========================================
-# GŁÓWNA PĘTLA URUCHOMIENIOWA 
+# GŁÓWNA PĘTLA URUCHOMIENIOWA
 # ==========================================
 if __name__ == '__main__':
     # Blokuje zawieszanie terminala w Windowsie
-    multiprocessing.freeze_support() 
-    
+    multiprocessing.freeze_support()
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Używam urządzenia: {device}")
 
@@ -86,11 +86,11 @@ if __name__ == '__main__':
     for epoch in range(EPOCHS):
         loop = tqdm(dataloader, leave=True)
         loop.set_description(f"Epoka [{epoch+1}/{EPOCHS}]")
-        
+
         for i, imgs in enumerate(loop):
             imgs_lr = imgs["lr"].to(device)
             imgs_hr = imgs["hr"].to(device)
-            
+
             valid = torch.ones((imgs_lr.size(0), 1), device=device, dtype=torch.float32)
             fake = torch.zeros((imgs_lr.size(0), 1), device=device, dtype=torch.float32)
 
@@ -100,18 +100,18 @@ if __name__ == '__main__':
             optimizer_G.zero_grad()
             with torch.amp.autocast('cuda'):
                 gen_hr = generator(imgs_lr)
-                
+
                 # Strata przeciwnika
                 loss_GAN = criterion_GAN(discriminator(gen_hr), valid)
-                
+
                 # Strata percepcyjna (VGG)
                 gen_features = feature_extractor(gen_hr)
                 real_features = feature_extractor(imgs_hr)
                 loss_content = criterion_content(gen_features, real_features)
-                
+
                 # Całkowita strata SRGAN
                 loss_G = loss_content + 1e-3 * loss_GAN
-                
+
             scaler.scale(loss_G).backward()
             scaler.step(optimizer_G)
 
@@ -130,7 +130,7 @@ if __name__ == '__main__':
 
             # Wyświetlanie postępu
             loop.set_postfix(loss_G=loss_G.item(), loss_D=loss_D.item())
-            
+
         # Zapis wag co 10 epok
         if (epoch + 1) % 10 == 0:
             torch.save(generator.state_dict(), f"saved_models/generator_epoch_{epoch+1}.pth")

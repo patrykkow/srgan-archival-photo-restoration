@@ -45,11 +45,11 @@ class ImageDataset(Dataset):
 def pretrain():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Połączono z urządzeniem: {device}")
-    
+
     dataset = ImageDataset(DATASET_DIR, hr_size=HR_SIZE)
     # Zabezpieczenie nr 2: num_workers=0 dla stabilności na Windowsie
     dataloader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True, num_workers=0)
-    
+
     generator = Generator().to(device)
     optimizer = optim.Adam(generator.parameters(), lr=0.0001)
     criterion = nn.MSELoss()
@@ -60,24 +60,24 @@ def pretrain():
     for epoch in range(100):
         loop = tqdm(dataloader, leave=True)
         epoch_loss = 0
-        
+
         for imgs in loop:
             imgs_lr = imgs["lr"].to(device)
             imgs_hr = imgs["hr"].to(device)
-            
+
             optimizer.zero_grad()
             with torch.amp.autocast('cuda'):
                 gen_hr = generator(imgs_lr)
                 loss = criterion(gen_hr, imgs_hr)
-            
+
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
-            
+
             epoch_loss += loss.item()
             loop.set_description(f"Epoka [{epoch+1}/100]")
             loop.set_postfix(mse_loss=loss.item())
-        
+
         if (epoch + 1) == 100:
             torch.save(generator.state_dict(), "saved_models/generator_pretrain_final.pth")
             print("\nSUKCES! Zapisano wagi po pre-trainingu do pliku 'generator_pretrain_final.pth'.")
