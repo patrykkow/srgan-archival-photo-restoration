@@ -24,7 +24,7 @@ def main():
 
     # Ładowanie modelu SRGAN na GPU
     generator = Generator().to(DEVICE)
-    generator.load_state_dict(torch.load(MODEL_WEIGHTS, map_location=DEVICE))
+    generator.load_state_dict(torch.load(MODEL_WEIGHTS, map_location=DEVICE, weights_only=True))
     generator.eval()
 
     image_files = [f for f in os.listdir(TEST_DIR) if f.endswith(('.png', '.jpg', '.jpeg'))]
