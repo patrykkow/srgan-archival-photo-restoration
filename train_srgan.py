@@ -36,7 +36,7 @@ def main():
 
     generator = Generator().to(DEVICE)
     # Ładowanie wag z fazy 1 (Kluczowe!)
-    generator.load_state_dict(torch.load("generator_pretrained.pth", weights_only=True))
+    generator.load_state_dict(torch.load("generator_pretrained.pth", map_location=DEVICE, weights_only=True))
 
     discriminator = Discriminator().to(DEVICE)
     vgg_loss = VGGLoss()
